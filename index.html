@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu Dinheiro</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <script src="cartoes.js" defer></script>
+  <script src="automacao.js" defer></script>
+</head>
+<body>
+  <header class="topo"><div class="marca"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="27" height="27"><path d="M12 2.5 14.9 8.7 21.7 9.5 16.7 14.2 18.1 21 12 17.5 5.9 21 7.3 14.2 2.3 9.5 9.1 8.7Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></span><div><strong>Meu Dinheiro</strong><small>Finanças pessoais</small></div></div>
+    <button id="abrir-backup" class="secundario">Backup</button>
+  </header>
+  <nav aria-label="Navegação principal" id="navegacao">
+    <button data-tela="resumo" class="ativo">Visão geral</button>
+    <button data-tela="movimentos">Movimentações</button>
+    <button data-tela="caixinhas">Caixinhas</button>
+    <button data-tela="meta">Meta total</button>
+    <button data-tela="cartoes">Cartões de crédito</button>
+    <button data-tela="automacao">Planejamento e dados</button>
+  </nav>
+  <main>
+    <div id="aviso" role="status"></div>
+    <section id="resumo" class="tela">
+      <div class="cabecalho"><div><p class="etiqueta">SEU PANORAMA</p><h1>Visão geral</h1><p>Um olhar tranquilo sobre suas finanças.</p></div></div>
+      <div class="mes"><button data-mes="-1" aria-label="Mês anterior">‹</button><strong class="nome-mes"></strong><button data-mes="1" aria-label="Próximo mês">›</button></div>
+      <div class="cartoes">
+        <article class="menta"><small>Entrou</small><strong id="entrou"></strong></article>
+        <article class="rosa"><small>Saiu</small><strong id="saiu"></strong></article>
+        <article class="lilas"><small>Sobrou</small><strong id="sobrou"></strong></article>
+        <article><small>Índice de poupança</small><strong id="indice"></strong></article>
+      </div>
+      <div class="grade"><article><h2>Gastos por categoria</h2><div id="categorias"></div></article>
+      <article><h2>Últimos 6 meses</h2><div class="legenda"><i class="ponto m"></i> Entradas <i class="ponto r"></i> Saídas</div><div id="comparacao"></div></article></div>
+    </section>
+    <section id="movimentos" class="tela" hidden>
+      <p class="etiqueta">SEU HISTÓRICO</p><h1>Movimentações</h1>
+      <div class="mes"><button data-mes="-1" aria-label="Mês anterior">‹</button><strong class="nome-mes"></strong><button data-mes="1" aria-label="Próximo mês">›</button></div>
+      <article><h2 id="titulo-form">Nova movimentação</h2>
+        <form id="form-mov">
+          <label>Descrição<input id="descricao" required maxlength="80" placeholder="Ex.: pagamento"></label>
+          <label>Tipo<select id="tipo"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></label>
+          <label>Categoria<select id="categoria"></select></label>
+          <label>Valor (R$)<input id="valor" type="number" min="0.01" step="0.01" required></label>
+          <label>Data<input id="data" type="date" required></label>
+          <div class="acoes"><button type="submit">Salvar</button><button type="button" id="cancelar" class="secundario" hidden>Cancelar edição</button></div>
+        </form>
+      </article>
+      <article><h2>Movimentações do mês</h2><div id="lista-mov"></div></article>
+      <article>
+        <h2>Limpar movimentações recentes</h2>
+        <p>Exclui entradas e saídas do mês atual e dos 11 meses anteriores. Caixinhas, metas e cartões são mantidos.</p>
+        <button type="button" id="limpar-doze-meses" class="secundario perigo">Excluir movimentações de 1 ano</button>
+      </article>
+    </section>
+    <section id="caixinhas" class="tela" hidden>
+      <p class="etiqueta">SEUS OBJETIVOS</p><h1>Caixinhas</h1>
+      <article><h2 id="titulo-caixa">Nova caixinha</h2><form id="form-caixa">
+        <label>Nome<input id="nome-caixa" required maxlength="70" placeholder="Ex.: viagem dos sonhos"></label>
+        <label>Valor alvo (R$)<input id="alvo-caixa" type="number" min="0.01" step="0.01" required></label>
+        <label>Prazo opcional<input id="prazo-caixa" type="month"></label>
+        <div class="acoes"><button>Salvar caixinha</button><button type="button" class="secundario" id="cancelar-caixa" hidden>Cancelar</button></div>
+      </form></article>
+      <div id="lista-caixas" class="grade"></div>
+    </section>
+    <section id="meta" class="tela" hidden>
+      <p class="etiqueta">PLANEJAMENTO</p><h1>Meta total</h1>
+      <article><h2>Definir meta</h2><form id="form-meta">
+        <label>Valor desejado (R$)<input id="alvo-meta" type="number" min="0.01" step="0.01" required></label>
+        <label>Saldo total atual (R$)<input id="saldo-meta" type="number" min="0" step="0.01" required></label>
+        <label>Prazo<input id="prazo-meta" type="month" required value="2027-12"></label>
+        <div class="acoes"><button>Salvar meta</button></div>
+      </form></article>
+      <article id="resultado-meta"></article>
+    </section>
+    <section id="cartoes" class="tela" hidden>
+      <p class="etiqueta">CONTROLE INDEPENDENTE</p><h1>Cartões de crédito</h1>
+      <p>As compras e faturas daqui ficam separadas da visão geral e das movimentações.</p>
+      <article>
+        <h2 id="titulo-cartao">Novo cartão</h2>
+        <form id="form-cartao">
+          <label>Nome do cartão<input id="nome-cartao" required maxlength="60" placeholder="Ex.: cartão principal"></label>
+          <label>Limite (R$)<input id="limite-cartao" type="number" min="0.01" step="0.01" required></label>
+          <label>Dia de fechamento<input id="fechamento-cartao" type="number" min="1" max="31" required></label>
+          <label>Dia de vencimento<input id="vencimento-cartao" type="number" min="1" max="31" required></label>
+          <div class="acoes"><button>Salvar cartão</button><button type="button" id="cancelar-cartao" class="secundario" hidden>Cancelar</button></div>
+        </form>
+      </article>
+      <div id="lista-cartoes" class="grade"></div>
+      <article>
+        <h2>Registrar compra</h2>
+        <form id="form-compra">
+          <label>Cartão<select id="cartao-compra" required></select></label>
+          <label>Descrição<input id="descricao-compra" required maxlength="80" placeholder="Ex.: mercado"></label>
+          <label>Valor total (R$)<input id="valor-compra" type="number" min="0.01" step="0.01" required></label>
+          <label>Data da compra<input id="data-compra" type="date" required></label>
+          <label>Número de parcelas<input id="parcelas-compra" type="number" min="1" max="120" value="1" required></label>
+          <div class="acoes"><button id="salvar-compra">Registrar compra</button></div>
+        </form>
+        <p class="ajuda">A primeira parcela entra na próxima fatura conforme o fechamento cadastrado. Confira o mês no seu banco.</p>
+      </article>
+      <article>
+        <h2>Faturas</h2>
+        <label>Mês de vencimento<input id="mes-fatura" type="month" required></label>
+        <div id="lista-faturas"></div>
+      </article>
+      <article>
+        <h2>Backup dos cartões</h2>
+        <p>Exporta cartões, compras e pagamentos em JSON. A importação substitui somente os dados dos cartões.</p>
+        <div class="acoes"><button type="button" id="exportar-cartoes">Exportar backup</button>
+          <button type="button" id="importar-cartoes" class="secundario">Importar backup</button>
+          <input id="arquivo-cartoes" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p class="ajuda">O arquivo contém valores financeiros. Guarde-o em um lugar seguro.</p>
+      </article>
+    </section>
+    <section id="automacao" class="tela" hidden>
+      <p class="etiqueta">ROTINA FINANCEIRA</p><h1>Planejamento e dados</h1>
+      <p>Organize limites, lançamentos previstos e seus arquivos. Esta área usa as finanças gerais.</p>
+      <div class="mes"><button data-mes="-1" aria-label="Mês anterior">‹</button><strong class="nome-mes"></strong><button data-mes="1" aria-label="Próximo mês">›</button></div>
+      <article>
+        <h2>Orçamento mensal por categoria</h2>
+        <p>Os limites se repetem a cada mês. Acompanhe o mês selecionado na visão geral.</p>
+        <form id="form-orcamento">
+          <label>Categoria<select id="categoria-orcamento"></select></label>
+          <label>Limite (R$)<input id="valor-orcamento" type="number" min="0.01" step="0.01" required></label>
+          <div class="acoes"><button>Salvar limite</button></div>
+        </form>
+        <div id="lista-orcamentos"></div>
+      </article>
+      <article>
+        <h2>Lançamentos recorrentes</h2>
+        <p>Cadastre regras mensais. Revise as previsões antes de lançá-las nas movimentações.</p>
+        <h3 id="titulo-regra">Nova regra</h3>
+        <form id="form-regra">
+          <label>Descrição<input id="descricao-regra" required maxlength="80"></label>
+          <label>Tipo<select id="tipo-regra"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></label>
+          <label>Categoria<select id="categoria-regra"></select></label>
+          <label>Valor (R$)<input id="valor-regra" type="number" min="0.01" step="0.01" required></label>
+          <label>Primeira data<input id="inicio-regra" type="date" required></label>
+          <label>Último mês opcional<input id="fim-regra" type="month"></label>
+          <div class="acoes"><button>Salvar regra</button><button type="button" id="cancelar-regra" class="secundario" hidden>Cancelar</button></div>
+        </form>
+        <div id="lista-regras"></div>
+        <h3>Previsões até hoje</h3>
+        <div id="lista-previsoes"></div>
+        <button type="button" id="lancar-previsoes" hidden>Lançar todas as previsões</button>
+      </article>
+      <article>
+        <h2>Importar extrato CSV</h2>
+        <p>Selecione um CSV, associe as colunas e confira a prévia antes de importar. Os cartões continuam separados.</p>
+        <label>Arquivo CSV<input id="arquivo-csv" type="file" accept=".csv,text/csv"></label>
+        <div id="config-csv" hidden>
+          <form id="form-csv">
+            <label>Coluna da data<select id="col-data"></select></label>
+            <label>Coluna da descrição<select id="col-descricao"></select></label>
+            <label>Coluna do valor<select id="col-valor"></select></label>
+            <label>Tipo dos valores<select id="tipo-csv"><option value="saida">Todos são saídas</option><option value="entrada">Todos são entradas</option><option value="sinal">Negativos são saídas, positivos são entradas</option></select></label>
+            <label>Categoria para saídas<select id="categoria-saida-csv"></select></label>
+            <label>Categoria para entradas<select id="categoria-entrada-csv"></select></label>
+            <div class="acoes"><button>Gerar prévia</button></div>
+          </form>
+          <p id="resumo-previa" role="status"></p>
+          <div id="previa-csv"></div>
+          <div id="paginacao-csv" class="acoes" hidden>
+            <button type="button" id="anterior-csv" class="secundario">Anterior</button>
+            <span id="numero-pagina-csv"></span>
+            <button type="button" id="proxima-csv" class="secundario">Próxima</button>
+          </div>
+          <button type="button" id="confirmar-csv" hidden>Importar linhas válidas</button>
+        </div>
+      </article>
+      <article>
+        <h2>Revisão mensal</h2>
+        <label>Mês da revisão<input id="mes-revisao" type="month" required></label>
+        <div id="lista-revisao"></div>
+        <h3>Possíveis gastos recorrentes</h3>
+        <div id="sugestoes-regras"></div>
+      </article>
+      <article id="area-backup-geral">
+        <h2>Backup geral</h2>
+        <p>Inclui finanças gerais, regras, limites, revisões e cartões. Importar substitui os dados atuais após confirmação.</p>
+        <div class="acoes"><button type="button" id="exportar-geral">Exportar tudo</button>
+          <button type="button" id="importar-geral" class="secundario">Importar tudo</button>
+          <input id="arquivo-geral" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p class="ajuda">O JSON contém dados financeiros sem criptografia.</p>
+        <button type="button" id="zerar-dados" class="secundario perigo">Limpar dados locais</button>
+        <p class="ajuda">Remove todos os registros deste app neste navegador após confirmação.</p>
+      </article>
+    </section>
+  </main>
+  <footer>Seus dados ficam neste navegador.</footer>
+</body>
+</html>
